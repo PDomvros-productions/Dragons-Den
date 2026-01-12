@@ -202,11 +202,11 @@
 <body>
 
 <div class="container">
-    <h1>🐲 Dragons' Den (1st Middle School of Pylea) - Σχάρα Αξιολόγησης</h1>
+    <h1>🐲 Dragons' Den - Σχάρα Αξιολόγησης</h1>
 
     <div class="header-info">
         <div class="input-group">
-            <label>Ομάδα /Δημιουργός/Προϊόν:</label>
+            <label>Ομάδα / Προϊόν:</label>
             <input type="text" id="teamName" placeholder="Γράψτε το όνομα της ομάδας...">
         </div>
         <div class="input-group">
@@ -375,7 +375,7 @@
 </div>
 
 <script>
-    // Ο σύνδεσμος του Google Script σου
+    // ✅ ΤΟ ΣΩΣΤΟ LINK ΠΟΥ ΕΔΩΣΕΣ
     const scriptURL = 'https://script.google.com/macros/s/AKfycby9kKaGODk7WtaYPj_sF5NR75vt5Ae93v-YUF6Es7LjG0LRvPn2WOVWPS15VFt5zjHe0A/exec';
 
     function calcTotal() {
@@ -405,23 +405,20 @@
     }
 
     function submitToGoogleSheet() {
-        // Έλεγχος αν έχουν συμπληρωθεί τα βασικά
         let team = document.getElementById('teamName').value;
         let judge = document.getElementById('judgeName').value;
         
         if(!team || !judge) {
-            alert("⚠️ Παρακαλώ συμπληρώστε το 'Όνομα Ομάδας' και το 'Όνομα Κριτή' πριν την αποθήκευση!");
+            alert("⚠️ Παρακαλώ συμπληρώστε το 'Όνομα Ομάδας' και το 'Όνομα Κριτή'!");
             return;
         }
 
         const btn = document.querySelector('.btn-save');
         const originalText = btn.innerHTML;
         
-        // Αλλαγή κουμπιού για ένδειξη φόρτωσης
         btn.innerHTML = "⏳ Αποστολή...";
         btn.disabled = true;
 
-        // Συλλογή δεδομένων
         const formData = new FormData();
         formData.append("team", team);
         formData.append("judge", judge);
@@ -429,7 +426,6 @@
         formData.append("total", document.getElementById('total-score').innerText);
         formData.append("decision", document.getElementById('invest-check').checked ? "INVEST" : "NO DEAL");
 
-        // Προσθήκη βαθμών q1 έως q9
         for (let i = 1; i <= 9; i++) {
             let val = "0";
             let radios = document.getElementsByName('q' + i);
@@ -439,22 +435,19 @@
             formData.append("q" + i, val);
         }
 
-        // Αποστολή στο Google Script
-        fetch(scriptURL, { method: 'POST', body: formData })
+        // Χρήση 'no-cors' mode για αποφυγή σφαλμάτων δικτύου στον browser
+        // Σημείωση: Με το no-cors δεν μπορούμε να διαβάσουμε την απάντηση, 
+        // αλλά τα δεδομένα στέλνονται κανονικά.
+        fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors'})
             .then(response => {
-                // Το Google Script επιστρέφει success ακόμα και χωρίς CORS headers μερικές φορές
-                // αλλά εδώ απλά μας νοιάζει να ολοκληρωθεί το request.
-                alert('✅ Επιτυχία! Η βαθμολογία αποθηκεύτηκε στο Google Sheet.');
+                alert('✅ Τα δεδομένα στάλθηκαν! Ελέγξτε το Google Sheet σας.');
                 btn.innerHTML = originalText;
                 btn.disabled = false;
-                // Προαιρετικά: καθαρισμός φόρμας μετά την αποθήκευση
-                // resetForm(); 
+                // resetForm(); // Ξε-σχολιάστε αν θέλετε αυτόματο καθαρισμό
             })
             .catch(error => {
                 console.error('Error!', error.message);
-                // Συχνά βγάζει error στο console λόγω CORS, αλλά τα δεδομένα πάνε κανονικά.
-                // Αν θες να το ελέγξεις, δες το Sheet σου. Αν γράφτηκαν, αγνόησε το error.
-                alert('✅ Η εντολή δόθηκε! Ελέγξτε το Sheet σας (πιθανόν να αποθηκεύτηκε παρά το σφάλμα δικτύου).');
+                alert('❌ Κάτι πήγε στραβά. Ελέγξτε τη σύνδεσή σας.');
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             });
