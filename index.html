@@ -375,8 +375,8 @@
 </div>
 
 <script>
-    // ✅ ΤΟ ΣΩΣΤΟ LINK ΠΟΥ ΕΔΩΣΕΣ
-    const scriptURL = 'https://script.google.com/macros/s/AKfycby9kKaGODk7WtaYPj_sF5NR75vt5Ae93v-YUF6Es7LjG0LRvPn2WOVWPS15VFt5zjHe0A/exec';
+    // ✅ ΤΟ ΝΕΟ ΣΟΥ LINK
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyRliaAoc97Bwh6ycdb4CVZnkGf1Trul1_DhyLH9vPprvNmOUN7ZueyZxkUivUNGE0b4Q/exec';
 
     function calcTotal() {
         let total = 0;
@@ -435,19 +435,18 @@
             formData.append("q" + i, val);
         }
 
-        // Χρήση 'no-cors' mode για αποφυγή σφαλμάτων δικτύου στον browser
-        // Σημείωση: Με το no-cors δεν μπορούμε να διαβάσουμε την απάντηση, 
-        // αλλά τα δεδομένα στέλνονται κανονικά.
+        // Χρησιμοποιούμε 'no-cors' για να μην κολλάει ο browser
         fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors'})
             .then(response => {
-                alert('✅ Τα δεδομένα στάλθηκαν! Ελέγξτε το Google Sheet σας.');
+                // Λόγω του no-cors, δεν μπορούμε να διαβάσουμε την απάντηση, 
+                // οπότε υποθέτουμε ότι πήγε καλά αν δεν βγάλει error το δίκτυο.
+                alert('✅ Η βαθμολογία στάλθηκε! Ελέγξτε το Google Sheet σας.');
                 btn.innerHTML = originalText;
                 btn.disabled = false;
-                // resetForm(); // Ξε-σχολιάστε αν θέλετε αυτόματο καθαρισμό
             })
             .catch(error => {
                 console.error('Error!', error.message);
-                alert('❌ Κάτι πήγε στραβά. Ελέγξτε τη σύνδεσή σας.');
+                alert('❌ Πρόβλημα σύνδεσης. Δοκιμάστε ξανά.');
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             });
